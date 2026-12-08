@@ -14,7 +14,8 @@ if(!(Test-Path -LiteralPath $manifest) -or (Get-Content -Raw -LiteralPath $manif
     $install=Start-Process -FilePath $editor -ArgumentList @('-batchmode','-nographics','-projectPath',$project,'-executeMethod','TransportPackageInstaller.Install','-logFile',"$project/install.log") -WindowStyle Hidden -Wait -PassThru
     if($install.ExitCode -ne 0){throw "Package installation failed: $project/install.log"}
 }
-foreach($package in @('com.nykwil.gekkonet','SharedGame')){Copy-Item -LiteralPath "$root/Unity/Packages/$package" -Destination "$project/Packages" -Recurse -Force}
+# Replace, not overlay: files removed or moved at the source must not linger in the project copy.
+foreach($package in @('com.nykwil.gekkonet','SharedGame')){$target=Join-Path $project "Packages/$package";if(Test-Path -LiteralPath $target){Remove-Item -LiteralPath $target -Recurse -Force};Copy-Item -LiteralPath "$root/Unity/Packages/$package" -Destination "$project/Packages" -Recurse -Force}
 New-Item -ItemType Directory -Force -Path "$project/Assets/Samples","$project/Assets/Validation" | Out-Null
 foreach($sample in @('RollbackDuel','UnityTransport')){Copy-Item -LiteralPath "$root/Unity/Packages/SharedGame/Samples~/$sample" -Destination "$project/Assets/Samples" -Recurse -Force}
 foreach($file in @('TransportValidationPlayer.cs','TransportValidation.asmdef','Editor','Tests')){

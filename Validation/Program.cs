@@ -19,7 +19,7 @@ internal static class Program {
         public void AdvanceFrame(ReadOnlySpan<long> input) {
             game.AdvanceFrame(input); Record();
             if (Trace && FrameNumber >= 110 && FrameNumber <= 160)
-                Console.WriteLine($"TRACE {FrameNumber} {Checksums[FrameNumber % Checksums.Length]:X8} {input[0]} {input[1]} {input[2]} {input[3]}");
+                Console.WriteLine($"TRACE {FrameNumber} {Checksums[FrameNumber % Checksums.Length]:X8} {string.Join(" ", input.ToArray())}");
         }
         void Record() => Checksums[FrameNumber % Checksums.Length] = SnapshotChecksum.Compute(game, snapshot);
     }
