@@ -1,0 +1,24 @@
+:root { color-scheme: dark; font: 16px/1.5 system-ui, sans-serif; background: #0a101a; color: #e8f0ff; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 960px; margin: 0 auto; padding: 16px; }
+h1 { margin: 0; font-size: 1.6rem; }
+header p { margin: 0 0 12px; color: #a9b8d0; }
+a { color: #7cc4ff; }
+#stage { position: relative; max-width: calc((100vh - 300px) * 4 / 3); min-width: min(100%, 420px); margin: 0 auto; }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; }
+canvas:focus { outline: 2px solid #34648c; }
+#loading { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+#loading[hidden], [hidden] { display: none; }
+#panel { padding: 12px 0; }
+#panel p { margin: 0 0 8px; }
+.row { display: flex; gap: 8px; margin: 4px 0 12px; }
+form label { display: block; margin-top: 8px; }
+input { flex: 1; min-width: 0; padding: 8px; font: inherit; color: inherit; background: #1e2b3e; border: 1px solid #45597a; border-radius: 4px; }
+#join { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 12px 0; }
+#join label { margin: 0; }
+button { padding: 8px 14px; font: inherit; color: #f0f5ff; background: #24364e; border: 1px solid #45597a; border-radius: 4px; cursor: pointer; }
+button:hover { background: #2f4766; }
+button.primary { background: #1f6aa5; border-color: #3b8ac8; }
+#error { color: #ff9c9c; }
+.note { color: #a9b8d0; font-size: .9rem; }

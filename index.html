@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VectorWar: rollback netcode in the browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>VectorWar</h1>
+      <p>Rollback netcode for Unity, running browser to browser with <a href="https://github.com/nykwil/UnityGGPO">GekkoNet for Unity</a>.</p>
+    </header>
+    <div id="stage">
+      <canvas id="unity-canvas" width="960" height="720" tabindex="0" aria-label="VectorWar game"></canvas>
+      <div id="loading"><progress id="progress" max="1" value="0"></progress><p id="loading-text">Loading…</p></div>
+    </div>
+    <section id="panel" hidden>
+      <p id="error" role="alert" hidden></p>
+
+      <div id="menu">
+        <button id="host" class="primary">Invite a friend</button>
+        <button id="local">Two players, one keyboard</button>
+        <form id="join">
+          <label for="invite">Have an invite?</label>
+          <input id="invite" autocomplete="off" spellcheck="false" placeholder="Paste the invite link or code">
+          <button>Join</button>
+        </form>
+        <p class="note">Playing online connects the two browsers directly, so your friend can see your IP address. There is no relay server, and some networks can't connect.</p>
+      </div>
+
+      <div id="creating" hidden><p>Creating your code…</p></div>
+
+      <div id="hosting" hidden>
+        <p><b>1.</b> Send this link to your friend and keep this tab open.</p>
+        <div class="row"><input id="invite-link" readonly aria-label="Invite link"><button data-copy="invite-link">Copy</button></div>
+        <form id="reply-form">
+          <label for="reply"><b>2.</b> Paste the reply code they send back.</label>
+          <div class="row"><input id="reply" autocomplete="off" spellcheck="false"><button class="primary">Connect</button></div>
+        </form>
+        <button class="leave">Cancel</button>
+      </div>
+
+      <div id="joining" hidden>
+        <p>Send this reply code to your friend and keep this tab open. The game starts when they paste it.</p>
+        <div class="row"><input id="reply-code" readonly aria-label="Reply code"><button data-copy="reply-code">Copy</button></div>
+        <button class="leave">Cancel</button>
+      </div>
+
+      <div id="game" hidden>
+        <p id="status"></p>
+        <p id="controls"></p>
+        <button id="stats">Netcode stats</button>
+        <button class="leave">Leave</button>
+      </div>
+    </section>
+  </main>
+  <script src="Build/Web.loader.js"></script>
+  <script>
+    const $ = id => document.getElementById(id);
+    const canvas = $("unity-canvas");
+    let unity, state = { phase: "menu" }, invite = new URLSearchParams(location.hash.slice(1)).get("join");
+    const call = (method, value) => value === undefined ? unity.SendMessage("WebLobby", method) : unity.SendMessage("WebLobby", method, value);
+    // Accepts a whole invite link or just its code.
+    const inviteCode = text => { const at = text.indexOf("#join="); return (at < 0 ? text : text.slice(at + 6)).trim(); };
+
+    document.addEventListener("vectorwar", event => {
+      const before = state.phase;
+      state = event.detail;
+      const phase = state.phase, inGame = ["local", "syncing", "playing"].includes(phase);
+      $("menu").hidden = phase !== "menu";
+      $("creating").hidden = phase !== "creating";
+      $("hosting").hidden = phase !== "waiting" || !state.host;
+      $("joining").hidden = phase !== "waiting" || state.host;
+      $("game").hidden = !inGame;
+      $("error").hidden = !state.error;
+      $("error").textContent = state.error;
+      if (phase === "waiting") {
+        if (state.host) $("invite-link").value = location.href.split("#")[0] + "#join=" + state.code;
+        else $("reply-code").value = state.code;
+      }
+      if (inGame) {
+        $("status").textContent = phase === "syncing" ? "Connected. Waiting for the other player's tab…"
+          : phase === "local" ? "Local game" : `Ping ${state.ping} ms · ${state.rollbacks} rollbacks · ${state.desyncs} desyncs`;
+        $("controls").textContent = phase === "local"
+          ? "Player 0: arrows, Enter to fire. Player 1: WASD, F to fire."
+          : `You are player ${state.host ? 0 : 1}: arrows to steer, Space or Enter to fire. Keep this tab visible: browsers pause hidden games.`;
+        if (!["local", "syncing", "playing"].includes(before)) canvas.focus();
+      }
+    });
+    $("host").onclick = () => call("HostGame");
+    $("local").onclick = () => call("PlayLocal");
+    $("stats").onclick = () => { call("ToggleStats"); canvas.focus(); };
+    $("join").onsubmit = event => { event.preventDefault(); const code = inviteCode($("invite").value); if (code) call("JoinGame", code); };
+    $("reply-form").onsubmit = event => { event.preventDefault(); if ($("reply").value.trim()) call("AcceptReply", $("reply").value.trim()); };
+    document.querySelectorAll(".leave").forEach(button => button.onclick = () => { $("reply").value = ""; call("Leave"); });
+    document.querySelectorAll("[data-copy]").forEach(button => button.onclick = async () => {
+      const field = $(button.dataset.copy);
+      field.select();
+      try { await navigator.clipboard.writeText(field.value); } catch { document.execCommand("copy"); }
+      button.textContent = "Copied";
+      setTimeout(() => button.textContent = "Copy", 1500);
+    });
+
+    createUnityInstance(canvas, {
+      dataUrl: "Build/Web.data.unityweb",
+      frameworkUrl: "Build/Web.framework.js.unityweb",
+      codeUrl: "Build/Web.wasm.unityweb",
+      streamingAssetsUrl: "StreamingAssets",
+      companyName: "DefaultCompany",
+      productName: "UnityGGPO",
+      productVersion: "0.1",
+    }, value => $("progress").value = value).then(instance => {
+      unity = instance;
+      $("loading").hidden = true;
+      $("panel").hidden = false;
+      if (invite) { history.replaceState(null, "", location.pathname + location.search); call("JoinGame", invite); }
+    }).catch(error => { $("progress").hidden = true; $("loading-text").textContent = "The game could not start: " + error; });
+  </script>
+</body>
+</html>
