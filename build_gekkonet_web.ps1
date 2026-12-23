@@ -20,7 +20,7 @@ foreach ($folder in 'source', 'obj', 'libGekkoNet.a') {
 New-Item -ItemType Directory -Force -Path "$work/source", "$work/obj" | Out-Null
 Copy-Item -LiteralPath "$root/GekkoNet/GekkoLib" -Destination "$work/source" -Recurse
 & git -C $root apply --directory=build/gekkonet-web/source "$root/gekkonet-disconnect.patch"
-if ($LASTEXITCODE) { throw 'Native disconnect patch did not apply cleanly.' }
+if ($LASTEXITCODE) { throw 'The native patch did not apply cleanly.' }
 
 # Unity's own Emscripten settings, including its prebuilt read-only cache.
 $variables = @{ EM_CONFIG = "$tools/.emscripten"; EMSDK_PYTHON = "$tools/python/python.exe" }

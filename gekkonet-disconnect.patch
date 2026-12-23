@@ -18,3 +18,18 @@
              if (player->GetStatus() == Connected) {
                  // connected but the remote is still asking ? maybe high packet loss? send a response again
                  should_send++;
+--- a/GekkoLib/src/game_session.cpp
++++ b/GekkoLib/src/game_session.cpp
+@@ -672,6 +672,12 @@
+         }
+ 
+         Frame state_frame = _config.limited_saving ? _last_saved_frame : GetConfirmedFrame();
++        // Inputs received in this poll can confirm a frame that was simulated with a wrong
++        // prediction. Its save is corrected only by the next update's rollback, so stay before it.
++        const Frame incorrect = _sync.GetMinIncorrectFrame();
++        if (incorrect != GameInput::NULL_FRAME) {
++            state_frame = std::min(state_frame, incorrect - 1);
++        }
+         const Frame oldest_state = _config.limited_saving
+             ? state_frame
+             : std::max((Frame)-1, state_frame - (Frame)_config.max_input_prediction_window - 1);

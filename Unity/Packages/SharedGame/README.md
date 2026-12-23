@@ -144,4 +144,4 @@ Import **Rollback Duel**, then choose **GekkoNet → Create SharedGame Rollback 
 
 For an optional custom transport example, also install Unity Transport and import the **Unity Transport** sample. Its scene uses the same game and connection UI with a NetworkDriver-backed adapter. The core package has no Transport/Collections dependency. [Sample instructions](Samples~/UnityTransport/README.md) explain installation and the callback ownership model. Game-specific managers override GameManager.CreateTransport to supply one (returning null keeps the built-in UDP adapter); the runner owns the resulting transport. GameManager.InputOverride replaces CreateInputSource for scripted drivers such as validation players, and SessionValidationHarness provides the shared command-line validation flow.
 
-See [repository validation](https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.3/docs/VALIDATION.md) for the test suites and how to run them.
+See [repository validation](https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.4/docs/VALIDATION.md) for the test suites and how to run them.

@@ -1,4 +1,15 @@
-# GekkoNet for Unity and SharedGame
+# UnityGGPO: GekkoNet for Unity and SharedGame
+
+> **Looking for the GGPO version?** It is kept at the [`ggpo-final`](https://github.com/nykwil/UnityGGPO/tree/ggpo-final) tag, and is no longer developed. Add the tag to your package URLs, because the old ones without it no longer work:
+>
+> ```
+> https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/UnityGGPO#ggpo-final
+> https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#ggpo-final
+> ```
+>
+> To move to this version, see the [migration guide](docs/API-MIGRATION.md).
+
+> **This version is vibe coded.** AI (Claude) wrote most of it under my direction. It has automated tests, described in [validation](docs/VALIDATION.md), but treat it as a pre-release and test it with your own game before you rely on it. Please [report problems](https://github.com/nykwil/UnityGGPO/issues).
 
 Rollback netcode for Unity built on the pinned upstream [GekkoNet](https://github.com/HeatXD/GekkoNet) C API. Write a deterministic game against a small contract; SharedGame runs it locally, peer-to-peer, as a spectator or under a rollback stress test, on Windows and, for two players, directly between browsers. The integration is **game → runner → manager → view**.
 
@@ -18,18 +29,18 @@ The repository also contains **VectorWar**, a fixed-point example game, and two 
 | Windows networking | Direct, reachable numeric IPv4 UDP endpoints; 2–4 players, up to 16 spectators |
 | Web networking | WebRTC data channel between two browsers; 2 players, no spectators |
 
-The `master` branch is the original UnityGGPO library built on GGPO. This GekkoNet version is developed on the `gekkonet-session-core` branch and released as tags.
+Versions are released as tags. `master` holds the latest development version.
 
 Matchmaking, relay servers, NAT traversal for UDP sessions, replays, runahead controls and other platform binaries are not provided. Tests and validation runs are described in [validation](docs/VALIDATION.md).
 
 ## Installation
 
-Add both packages to your project's `Packages/manifest.json`. Git dependencies are not resolved transitively, so list GekkoNet explicitly. Keep the `#` suffix: without it Unity installs from `master`, which is the GGPO version.
+Add both packages to your project's `Packages/manifest.json`. Git dependencies are not resolved transitively, so list GekkoNet explicitly. Keep the `#` suffix, so you stay on one release instead of following `master`.
 
 ```json
 "dependencies": {
-  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.3",
-  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.3"
+  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.4",
+  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.4"
 }
 ```
 
@@ -78,7 +89,7 @@ Open the `Unity` directory with Unity 6000.7.1f1 and play the VectorWar scene. C
 
 ## Building the native libraries
 
-Initialize the pinned submodule, then run `./build_gekkonet.ps1`. The script selects Visual Studio's bundled CMake when needed, applies the checked-in [disconnect fix](gekkonet-disconnect.patch) to an isolated source copy and records source, patch, toolchain and binary provenance. The upstream checkout stays clean, and two builds produced identical DLL bytes.
+Initialize the pinned submodule, then run `./build_gekkonet.ps1`. The script selects Visual Studio's bundled CMake when needed, applies the checked-in [disconnect and late-spectator fixes](gekkonet-disconnect.patch) to an isolated source copy and records source, patch, toolchain and binary provenance. The upstream checkout stays clean, and two builds produced identical DLL bytes.
 
 `./build_gekkonet_web.ps1` (PowerShell 7) does the same for the Web library with the Emscripten toolchain inside the Unity editor's Web Build Support module. Rebuild it when the supported Unity version changes its Emscripten version. Third-party licenses ship beside the native package.
 

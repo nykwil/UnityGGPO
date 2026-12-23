@@ -13,7 +13,7 @@ $source = "$root/build/gekkonet-source"
 New-Item -ItemType Directory -Force -Path $source | Out-Null
 Get-ChildItem -LiteralPath "$root/GekkoNet" -Exclude '.git' | Copy-Item -Destination $source -Recurse -Force
 & git -C $root apply --directory=build/gekkonet-source "$root/gekkonet-disconnect.patch"
-if ($LASTEXITCODE) { throw 'Native disconnect patch did not apply cleanly.' }
+if ($LASTEXITCODE) { throw 'The native patch did not apply cleanly.' }
 & $CMake -S $source -B "$root/build/gekkonet-release" -G $Generator -A x64 -DBUILD_SHARED_LIBS=ON -DBUILD_DOCS=OFF '-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /Brepro' -DCMAKE_SHARED_LINKER_FLAGS=/Brepro
 if ($LASTEXITCODE) { throw 'CMake configuration failed' }
 & $CMake --build "$root/build/gekkonet-release" --config Release
