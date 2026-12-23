@@ -24,13 +24,15 @@ namespace Nykwil.GekkoNet.WebRtc {
     /// addresses, so share them only with the other player.
     /// </remarks>
     public sealed class WebRtcConnection : IDisposable {
-        /// <summary>True in a Unity Web build; elsewhere creating a connection throws.</summary>
-        public static bool IsSupported =>
 #if UNITY_WEBGL && !UNITY_EDITOR
-            true;
+        const string Library = "__Internal"; // Plugins/WebGL/GekkoRtc.jslib, linked into the player.
+        const bool Supported = true;
 #else
-            false;
+        const string Library = "GekkoRtc"; // Never loaded: the constructor throws first.
+        const bool Supported = false;
 #endif
+        /// <summary>True in a Unity Web build; elsewhere creating a connection throws.</summary>
+        public static bool IsSupported => Supported;
         int handle;
         WebRtcConnection(WebRtcOptions options) {
             if (!IsSupported) throw new PlatformNotSupportedException("WebRTC connections are available only in Unity Web builds.");
@@ -71,31 +73,16 @@ namespace Nykwil.GekkoNet.WebRtc {
             GekkoRtc_Close(handle);
             handle = 0;
         }
-#if UNITY_WEBGL && !UNITY_EDITOR
-        [DllImport("__Internal")] static extern int GekkoRtc_Create(string iceServers, int relayOnly);
-        [DllImport("__Internal")] static extern void GekkoRtc_Host(int id);
-        [DllImport("__Internal")] static extern void GekkoRtc_Join(int id, string code);
-        [DllImport("__Internal")] static extern void GekkoRtc_Accept(int id, string code);
-        [DllImport("__Internal")] static extern int GekkoRtc_State(int id);
-        [DllImport("__Internal")] static extern int GekkoRtc_Route(int id);
-        [DllImport("__Internal")] static extern string GekkoRtc_Code(int id);
-        [DllImport("__Internal")] static extern string GekkoRtc_Error(int id);
-        [DllImport("__Internal")] static extern unsafe int GekkoRtc_Send(int id, byte* data, int length);
-        [DllImport("__Internal")] static extern unsafe int GekkoRtc_Receive(int id, byte* buffer, int capacity);
-        [DllImport("__Internal")] static extern void GekkoRtc_Close(int id);
-#else
-        // Never reached: the constructor throws first. They keep the class compiling on every platform.
-        static int GekkoRtc_Create(string iceServers, int relayOnly) => 0;
-        static void GekkoRtc_Host(int id) { }
-        static void GekkoRtc_Join(int id, string code) { }
-        static void GekkoRtc_Accept(int id, string code) { }
-        static int GekkoRtc_State(int id) => (int)WebRtcState.Closed;
-        static int GekkoRtc_Route(int id) => 0;
-        static string GekkoRtc_Code(int id) => "";
-        static string GekkoRtc_Error(int id) => "";
-        static unsafe int GekkoRtc_Send(int id, byte* data, int length) => 0;
-        static unsafe int GekkoRtc_Receive(int id, byte* buffer, int capacity) => -1;
-        static void GekkoRtc_Close(int id) { }
-#endif
+        [DllImport(Library)] static extern int GekkoRtc_Create(string iceServers, int relayOnly);
+        [DllImport(Library)] static extern void GekkoRtc_Host(int id);
+        [DllImport(Library)] static extern void GekkoRtc_Join(int id, string code);
+        [DllImport(Library)] static extern void GekkoRtc_Accept(int id, string code);
+        [DllImport(Library)] static extern int GekkoRtc_State(int id);
+        [DllImport(Library)] static extern int GekkoRtc_Route(int id);
+        [DllImport(Library)] static extern string GekkoRtc_Code(int id);
+        [DllImport(Library)] static extern string GekkoRtc_Error(int id);
+        [DllImport(Library)] static extern unsafe int GekkoRtc_Send(int id, byte* data, int length);
+        [DllImport(Library)] static extern unsafe int GekkoRtc_Receive(int id, byte* buffer, int capacity);
+        [DllImport(Library)] static extern void GekkoRtc_Close(int id);
     }
 }

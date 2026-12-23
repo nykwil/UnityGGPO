@@ -51,16 +51,12 @@ mergeInto(LibraryManager.library, {
     },
     run: function (id, work) {
       var link = GekkoRtc.links[id];
-      if (!link) return;
+      if (!link.peer) return;
       work(link).catch(function (e) { if (!link.error) link.error = e.message || String(e); });
-    },
-    text: function (value) {
-      var size = lengthBytesUTF8(value) + 1, pointer = _malloc(size);
-      stringToUTF8(value, pointer, size);
-      return pointer;
     }
   },
 
+  // WebRtcConnection.cs is the only caller and never uses an id after closing it.
   // iceServers: one line per server, "url url\tusername\tcredential"; may be empty. See WebRtcOptions.Serialize.
   GekkoRtc_Create__deps: ["$GekkoRtc"],
   GekkoRtc_Create: function (iceServers, relayOnly) {
@@ -70,15 +66,16 @@ mergeInto(LibraryManager.library, {
       if (parts[1]) { server.username = parts[1]; server.credential = parts[2]; }
       return server;
     });
-    var link = GekkoRtc.links[id] = { inbox: [], code: "", error: "", opened: false, route: 0,
+    var link = GekkoRtc.links[id] = { inbox: [], code: "", error: "", notice: "", opened: false, answered: false, route: 0,
       relay: servers.some(function (s) { return s.urls.some(function (u) { return /^turns?:/.test(u); }); }) };
     try {
       var peer = link.peer = new RTCPeerConnection({ iceServers: servers, iceTransportPolicy: relayOnly ? "relay" : "all" });
       var channel = link.channel = peer.createDataChannel("gekkonet", { negotiated: true, id: 0, ordered: false, maxRetransmits: 0 });
       channel.binaryType = "arraybuffer";
-      channel.onopen = function () { link.opened = true; GekkoRtc.watchRoute(link).catch(function () { /* closed */ }); };
+      channel.onopen = function () { link.opened = true; link.notice = ""; GekkoRtc.watchRoute(link).catch(function () { /* closed */ }); };
       channel.onmessage = function (e) {
-        if (e.data.byteLength > 65536) return; // larger than any GekkoNet packet this transport accepts
+        // The other player controls this: only binary messages of a size the transport accepts.
+        if (!(e.data instanceof ArrayBuffer) || !e.data.byteLength || e.data.byteLength > 65536) return;
         if (link.inbox.length >= GekkoRtc.inboxLimit) link.inbox.shift();
         link.inbox.push(new Uint8Array(e.data));
       };
@@ -95,7 +92,6 @@ mergeInto(LibraryManager.library, {
   GekkoRtc_Host__deps: ["$GekkoRtc"],
   GekkoRtc_Host: function (id) {
     GekkoRtc.run(id, async function (link) {
-      if (!link.peer) return;
       await link.peer.setLocalDescription(await link.peer.createOffer());
       await GekkoRtc.publish(link, "o");
     });
@@ -105,21 +101,22 @@ mergeInto(LibraryManager.library, {
   GekkoRtc_Join: function (id, codePointer) {
     var code = UTF8ToString(codePointer);
     GekkoRtc.run(id, async function (link) {
-      if (!link.peer) return;
       await link.peer.setRemoteDescription({ type: "offer", sdp: await GekkoRtc.decode(code, "o") });
       await link.peer.setLocalDescription(await link.peer.createAnswer());
       await GekkoRtc.publish(link, "a");
     });
   },
 
-  // A bad reply code is reported through GekkoRtc_Notice and leaves the invite usable.
+  // A bad reply code is reported by GekkoRtc_Error and leaves the invite usable.
   GekkoRtc_Accept__deps: ["$GekkoRtc"],
   GekkoRtc_Accept: function (id, codePointer) {
     var code = UTF8ToString(codePointer), link = GekkoRtc.links[id];
-    if (!link || !link.peer) return;
+    if (!link.peer || link.answered) return;
     link.notice = "";
     GekkoRtc.decode(code, "a").then(function (sdp) {
-      return link.peer.setRemoteDescription({ type: "answer", sdp: sdp });
+      if (link.answered) return; // submitted twice
+      link.answered = true;
+      return link.peer.setRemoteDescription({ type: "answer", sdp: sdp }).catch(function (e) { link.answered = false; throw e; });
     }).catch(function (e) { link.notice = e.message || String(e); });
   },
 
@@ -127,27 +124,27 @@ mergeInto(LibraryManager.library, {
   GekkoRtc_State__deps: ["$GekkoRtc"],
   GekkoRtc_State: function (id) {
     var link = GekkoRtc.links[id];
-    if (!link || link.error || !link.channel) return 3;
+    if (link.error || !link.channel) return 3;
     var state = link.channel.readyState;
     return state === "open" ? 2 : state !== "connecting" ? 3 : link.code ? 1 : 0;
   },
 
   GekkoRtc_Route__deps: ["$GekkoRtc"],
-  GekkoRtc_Route: function (id) { return GekkoRtc.links[id] ? GekkoRtc.links[id].route : 0; },
+  GekkoRtc_Route: function (id) { return GekkoRtc.links[id].route; },
 
-  GekkoRtc_Code__deps: ["$GekkoRtc"],
-  GekkoRtc_Code: function (id) { return GekkoRtc.text(GekkoRtc.links[id] ? GekkoRtc.links[id].code : ""); },
+  GekkoRtc_Code__deps: ["$GekkoRtc", "$stringToNewUTF8"],
+  GekkoRtc_Code: function (id) { return stringToNewUTF8(GekkoRtc.links[id].code); },
 
-  GekkoRtc_Error__deps: ["$GekkoRtc"],
+  GekkoRtc_Error__deps: ["$GekkoRtc", "$stringToNewUTF8"],
   GekkoRtc_Error: function (id) {
     var link = GekkoRtc.links[id];
-    return GekkoRtc.text(link ? link.error || link.notice || "" : "");
+    return stringToNewUTF8(link.error || link.notice);
   },
 
   GekkoRtc_Send__deps: ["$GekkoRtc"],
   GekkoRtc_Send: function (id, data, length) {
     var link = GekkoRtc.links[id];
-    if (!link || !link.channel || link.channel.readyState !== "open") return 0;
+    if (!link.channel || link.channel.readyState !== "open") return 0;
     // A full send buffer throws; GekkoNet treats the packet as lost and resends its inputs.
     try { link.channel.send(HEAPU8.slice(data, data + length)); return 1; } catch (e) { return 0; }
   },
@@ -156,7 +153,7 @@ mergeInto(LibraryManager.library, {
   GekkoRtc_Receive__deps: ["$GekkoRtc"],
   GekkoRtc_Receive: function (id, buffer, capacity) {
     var link = GekkoRtc.links[id];
-    if (!link || !link.inbox.length) return -1;
+    if (!link.inbox.length) return -1;
     if (link.inbox[0].length > capacity) return 0;
     var bytes = link.inbox.shift();
     HEAPU8.set(bytes, buffer);
@@ -166,7 +163,7 @@ mergeInto(LibraryManager.library, {
   GekkoRtc_Close__deps: ["$GekkoRtc"],
   GekkoRtc_Close: function (id) {
     var link = GekkoRtc.links[id];
-    if (link && link.peer) link.peer.close();
+    if (link.peer) link.peer.close();
     delete GekkoRtc.links[id];
   }
 });

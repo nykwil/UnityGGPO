@@ -1,10 +1,10 @@
 // A minimal TURN relay (RFC 8656, UDP, IPv4) so the web demo's relayed path can be tested without an account.
 // For tests only: it keeps no quotas and accepts one login.
 import { createSocket } from "node:dgram";
-import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes } from "node:crypto";
 
 const COOKIE = 0x2112a442, REALM = "test";
-const ATTR = { username: 0x06, integrity: 0x08, error: 0x09, channel: 0x0c, lifetime: 0x0d, peer: 0x12, data: 0x13, realm: 0x14, nonce: 0x15, relayed: 0x16, transport: 0x19, mapped: 0x20 };
+const ATTR = { username: 0x06, integrity: 0x08, error: 0x09, channel: 0x0c, lifetime: 0x0d, peer: 0x12, data: 0x13, realm: 0x14, nonce: 0x15, relayed: 0x16, mapped: 0x20 };
 
 const attribute = (type, value) => {
   const out = Buffer.alloc(4 + Math.ceil(value.length / 4) * 4);
@@ -46,8 +46,7 @@ export async function startTurnServer(address) {
     if (request.integrityAt < 0 || request.attributes.get(ATTR.username)?.toString() !== username) return false;
     const signed = Buffer.from(packet.subarray(0, request.integrityAt));
     signed.writeUInt16BE(request.integrityAt - 20 + 24, 2);
-    const expected = createHmac("sha1", key).update(signed).digest(), actual = request.attributes.get(ATTR.integrity);
-    return actual.length === expected.length && timingSafeEqual(actual, expected);
+    return request.attributes.get(ATTR.integrity).equals(createHmac("sha1", key).update(signed).digest());
   };
   const release = name => { allocations.get(name)?.socket.close(); allocations.delete(name); };
 

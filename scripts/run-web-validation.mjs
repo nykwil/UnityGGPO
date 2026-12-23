@@ -5,8 +5,8 @@
 //        [--relay-service https://... --relay-origin https://...]   forces the traffic through the real relay behind a deployed
 //                         Worker, asking as one of its allowed sites; with --url, the page's own service is used
 //        [--relay-down]   the login service fails, and the players must still connect directly
-// Requires Node 22+ and a Chromium-based browser. Passes when both peers pass the target frame with real rollbacks
-// possible, no desyncs (GekkoNet compares confirmed checksums) and no page errors.
+// Requires Node 22+ and a Chromium-based browser. Passes when both peers pass the target frame with at least one real
+// rollback, no desyncs (GekkoNet compares confirmed checksums) and no page errors.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -120,8 +120,11 @@ try {
   const url = (published ?? `http://127.0.0.1:${server.address().port}/`) + (relay ? "?relay=1" : "");
   const host = await Page.open("host", option("host-browser", chrome), url, setup); pages.push(host);
   await host.until("!document.getElementById('panel').hidden", "the game to load");
-  await host.eval("document.getElementById('host').click()");
-  const link = await host.until("state.phase === 'waiting' && document.getElementById('invite-link').value", "an invite link");
+  const invite = async () => {
+    if (!await host.eval("document.getElementById('host').click(); document.getElementById('menu').hidden")) throw new Error("The menu stayed active while creating an invite.");
+    return await host.until("state.phase === 'waiting' && document.getElementById('invite-link').value", "an invite link");
+  };
+  const link = await invite();
   // The guest opens the link exactly as a friend would.
   const guest = await Page.open("guest", option("guest-browser", chrome), link, setup); pages.push(guest);
   const reply = await guest.until("state.phase === 'waiting' && document.getElementById('reply-code').value", "a reply code");
@@ -131,7 +134,7 @@ try {
   await submit(reply.slice(0, 40));
   await host.until("state.error && state.phase === 'waiting'", "a damaged reply code to be reported and the invite kept");
   await sleep(replyDelay * 1000);
-  await submit(reply);
+  await submit(reply); await submit(reply); // as a double click would
   await Promise.all(pages.map(page => page.until("state.phase === 'playing'", "the session to start")));
 
   // Irregular input from both sides makes predictions wrong, so rollbacks happen.
@@ -162,6 +165,13 @@ try {
 
   await guest.eval("document.querySelector('#game .leave').click()");
   await host.until("state.phase === 'menu' && state.error", "the host to notice that the guest left", 20);
+  // A second invite, opened in the guest's tab that already shows the demo.
+  const second = await invite();
+  if (await host.eval("document.getElementById('reply').value")) throw new Error("The old reply code was kept for a new invite.");
+  await guest.eval(`location.href = ${JSON.stringify(second)}`);
+  await guest.until("state.phase === 'waiting' && !state.host && document.getElementById('reply-code').value", "a reply code for the second invite");
+  await host.eval("document.querySelector('#hosting .leave').click()");
+  await host.until("state.phase === 'menu'", "the menu after cancelling");
   await host.eval("document.getElementById('local').click()");
   await host.until("state.phase === 'local' && state.frame > 60", "a local game after the online one");
   const problems = pages.flatMap(page => page.problems.map(problem => page.name + ": " + problem));

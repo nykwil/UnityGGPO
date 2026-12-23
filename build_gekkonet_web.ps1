@@ -12,7 +12,7 @@ if (!(Test-Path -LiteralPath "$emscripten/em++.bat")) { throw "Web Build Support
 if ($LASTEXITCODE) { throw 'Submodule checkout failed' }
 if (& git -C "$root/GekkoNet" status --porcelain) { throw 'The native submodule contains local edits. Refusing to mislabel an unpinned binary.' }
 
-# Patch a copy, so the upstream checkout stays clean. The Emscripten cache is kept between runs.
+# Patch a copy, so the upstream checkout stays clean.
 $work = "$root/build/gekkonet-web"
 foreach ($folder in 'source', 'obj', 'libGekkoNet.a') {
     if (Test-Path -LiteralPath "$work/$folder") { Remove-Item -LiteralPath "$work/$folder" -Recurse -Force }
@@ -22,17 +22,8 @@ Copy-Item -LiteralPath "$root/GekkoNet/GekkoLib" -Destination "$work/source" -Re
 & git -C $root apply --directory=build/gekkonet-web/source "$root/gekkonet-disconnect.patch"
 if ($LASTEXITCODE) { throw 'Native disconnect patch did not apply cleanly.' }
 
-$variables = @{
-    EM_CONFIG = "$work/emscripten-config.py"; EM_CACHE = "$work/cache"
-    EMSDK_PYTHON = (Get-ChildItem -LiteralPath "$tools/python" -Recurse -Filter python.exe | Select-Object -First 1).FullName
-}
-$node = (Get-ChildItem -LiteralPath "$tools/node" -Recurse -Filter node.exe | Select-Object -First 1).FullName
-$forward = { param($path) $path.Replace('\', '/') }
-@(
-    "LLVM_ROOT = '$(& $forward "$tools/llvm")'"
-    "BINARYEN_ROOT = '$(& $forward "$tools/binaryen")'"
-    "NODE_JS = '$(& $forward $node)'"
-) | Set-Content -LiteralPath $variables.EM_CONFIG
+# Unity's own Emscripten settings, including its prebuilt read-only cache.
+$variables = @{ EM_CONFIG = "$tools/.emscripten"; EMSDK_PYTHON = "$tools/python/python.exe" }
 $previous = @{}
 foreach ($name in $variables.Keys) { $previous[$name] = [Environment]::GetEnvironmentVariable($name); Set-Item "env:$name" $variables[$name] }
 
@@ -40,7 +31,7 @@ $flags = '-std=gnu++20', '-O3', '-DNDEBUG', '-DGEKKONET_STATIC', '-DGEKKONET_NO_
 Push-Location "$work/source/GekkoLib"
 try {
     $sources = Get-ChildItem -LiteralPath 'src' -Filter *.cpp | Sort-Object Name
-    # Relative paths keep the checkout location out of the archive. The first file fills the cache; the rest run in parallel.
+    # Relative paths keep the checkout location out of the archive.
     $compile = {
         $name = $_.BaseName
         $emxx = $using:emscripten + '/em++.bat'
@@ -48,8 +39,7 @@ try {
         & $emxx @options -Iinclude -Iinclude/private -Ithirdparty -c "src/$name.cpp" -o "../../obj/$name.o"
         if ($LASTEXITCODE) { throw "Compiling $name.cpp failed." }
     }
-    $sources | Select-Object -First 1 | ForEach-Object -Parallel $compile
-    $sources | Select-Object -Skip 1 | ForEach-Object -Parallel $compile -ThrottleLimit 6
+    $sources | ForEach-Object -Parallel $compile -ThrottleLimit 6
     $objects = $sources | ForEach-Object { "../../obj/$($_.BaseName).o" }
     $missing = $objects | Where-Object { !(Test-Path -LiteralPath $_) }
     if ($missing) { throw "Not compiled: $($missing -join ', ')" }

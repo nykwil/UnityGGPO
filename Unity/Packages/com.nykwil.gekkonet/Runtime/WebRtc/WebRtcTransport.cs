@@ -82,9 +82,8 @@ namespace Nykwil.GekkoNet.WebRtc {
         public void Dispose() {
             if (disposed) return;
             disposed = true;
-            if (active == this) active = null;
-            foreach (var block in new[] { adapter, address, results, pointers, packets })
-                if (block != IntPtr.Zero) Marshal.FreeHGlobal(block);
+            active = null;
+            foreach (var block in new[] { adapter, address, results, pointers, packets }) Marshal.FreeHGlobal(block);
             adapter = IntPtr.Zero;
         }
     }

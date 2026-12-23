@@ -28,8 +28,8 @@ Add both packages to your project's `Packages/manifest.json`. Git dependencies a
 
 ```json
 "dependencies": {
-  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.2",
-  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.2"
+  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.3",
+  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.3"
 }
 ```
 
@@ -74,7 +74,7 @@ connection.AcceptReply(replyCode);                 // host only
 
 ## VectorWar example
 
-Open the `Unity` directory with Unity 6000.7.1f1 and play the VectorWar scene. Controller 0 uses arrows, Right Ctrl, Enter or Space (fire) and Right Shift (bomb); controller 1 uses WASD, F (fire) and G (bomb). The bomb bit is kept from the original mappings but has no gameplay effect. Controllers 2/3 or missing keyboards supply neutral input; remote peers normally select controller 0.
+Open the `Unity` directory with Unity 6000.7.1f1 and play the VectorWar scene. Controller 0 uses arrows, Right Ctrl (fire; in a browser also Enter or Space) and Right Shift (bomb); controller 1 uses WASD, F (fire) and G (bomb). The bomb bit is kept from the original mappings but has no gameplay effect. Controllers 2/3 or missing keyboards supply neutral input; remote peers normally select controller 0.
 
 ## Building the native libraries
 

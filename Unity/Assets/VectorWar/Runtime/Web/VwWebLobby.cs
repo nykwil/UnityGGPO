@@ -46,6 +46,7 @@ namespace VectorWar {
             if (manager == null) return;
             var lobby = new GameObject(ObjectName).AddComponent<VwWebLobby>();
             lobby.manager = manager;
+            manager.OnError += lobby.Fail;
             lobby.menu = FindAnyObjectByType<SharedGameUI>();
             if (lobby.menu != null) lobby.menu.gameObject.SetActive(false);
         }
@@ -80,6 +81,7 @@ namespace VectorWar {
             Leave();
             state.host = host;
             Attempt(() => connection = open());
+            Publish(); // The page renders as soon as this call returns.
         }
         void Attempt(Action action) {
             try { action(); } catch (Exception error) { Fail(error.Message); }
@@ -88,33 +90,32 @@ namespace VectorWar {
         void Update() {
             if (connection != null) {
                 if (connection.State == WebRtcState.Closed) Fail(string.IsNullOrEmpty(connection.Error) ? "The other player left." : connection.Error);
-                else if (connection.State == WebRtcState.Connected && !manager.IsRunning) StartOrFinish();
-                else if (manager.IsRunning && RemoteLeft()) Fail("The other player left.");
+                else if (connection.State == WebRtcState.Connected && !manager.IsRunning) StartOnline();
+                else if (manager.IsRunning && RemoteState == PlayerConnectState.Disconnected) Fail("The other player left.");
             }
             if (Time.unscaledTimeAsDouble >= nextPublish) { nextPublish = Time.unscaledTimeAsDouble + .1; Publish(); }
         }
-        void StartOrFinish() {
-            // A session that stopped by itself failed; its connection is not reused.
-            if (manager.WebConnection != null) { Fail(manager.LastError ?? "The session ended."); return; }
+        void StartOnline() {
             manager.WebConnection = connection;
-            int player = state.host ? 0 : 1;
             // The roster only orders the two players; packets travel over the data channel.
             Attempt(() => manager.StartSession(new SessionOptions {
-                Mode = SessionMode.Peer, LocalPlayerIndex = player, Players = SessionEndpoint.LoopbackRoster(2, player, 7000)
+                Mode = SessionMode.Peer, LocalPlayerIndex = LocalPlayer, Players = SessionEndpoint.LoopbackRoster(2, LocalPlayer, 7000)
             }));
         }
-        bool RemoteLeft() => manager.Runner.GameInfo.Players[state.host ? 1 : 0].State == PlayerConnectState.Disconnected;
+        int LocalPlayer => state.host ? 0 : 1;
+        int RemotePlayer => 1 - LocalPlayer;
+        PlayerConnectState RemoteState => manager.Runner.GameInfo.Players[RemotePlayer].State;
         void Publish() {
             var runner = manager.Runner;
-            state.code = connection?.LocalCode ?? "";
+            state.code = runner == null && connection != null ? connection.LocalCode : ""; // not needed while playing
             if (connection != null) state.error = connection.Error;
             state.phase = runner != null
-                ? connection == null ? "local" : runner.GameInfo.Status == "Running" ? "playing" : "syncing"
+                ? connection == null ? "local" : RemoteState == PlayerConnectState.Running ? "playing" : "syncing"
                 : connection == null ? "menu" : state.code.Length > 0 ? "waiting" : "creating";
             state.route = (connection?.Route ?? WebRtcRoute.Unknown).ToString();
             state.frame = runner?.Game.FrameNumber ?? 0;
             if (runner != null && connection != null) {
-                state.ping = Mathf.RoundToInt(runner.Diagnostics.Network[state.host ? 1 : 0].AveragePing);
+                state.ping = Mathf.RoundToInt(runner.Diagnostics.Network[RemotePlayer].AveragePing);
                 state.rollbacks = (int)runner.Diagnostics.Current.Rollback.TotalCount;
                 state.desyncs = runner.Diagnostics.DesyncCount;
             } else state.ping = state.rollbacks = state.desyncs = 0;
@@ -123,7 +124,10 @@ namespace VectorWar {
             lastJson = json;
             VwWebPage_Publish(json);
         }
-        void OnDestroy() => connection?.Dispose();
+        void OnDestroy() {
+            manager.OnError -= Fail;
+            connection?.Dispose();
+        }
     }
 }
 #endif
