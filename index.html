@@ -27,7 +27,7 @@
           <input id="invite" autocomplete="off" spellcheck="false" placeholder="Paste the invite link or code">
           <button>Join</button>
         </form>
-        <p class="note">Playing online connects the two browsers directly, so your friend can see your IP address. There is no relay server, and some networks can't connect.</p>
+        <p class="note">Playing online connects the two browsers directly when possible, so your friend can see your IP address. <span id="relay-note"></span></p>
       </div>
 
       <div id="creating" hidden><p>Creating your code…</p></div>
@@ -56,14 +56,37 @@
       </div>
     </section>
   </main>
-  <script src="Build/Web.loader.js"></script>
+  <script src="relay-config.js"></script>
+  <script src="Build/WebRelay.loader.js"></script>
   <script>
     const $ = id => document.getElementById(id);
     const canvas = $("unity-canvas");
     let unity, state = { phase: "menu" }, invite = new URLSearchParams(location.hash.slice(1)).get("join");
+    // ?relay=1 sends everything through the relay, to test it.
+    const relayUrl = window.VECTORWAR_RELAY, relayOnly = new URLSearchParams(location.search).has("relay");
+    $("relay-note").textContent = relayUrl ? "Otherwise a relay server passes the game's traffic along." : "There is no relay server, and some networks can't connect.";
+    let connecting = false;
     const call = (method, value) => value === undefined ? unity.SendMessage("WebLobby", method) : unity.SendMessage("WebLobby", method, value);
     // Accepts a whole invite link or just its code.
     const inviteCode = text => { const at = text.indexOf("#join="); return (at < 0 ? text : text.slice(at + 6)).trim(); };
+
+    // Relay logins are short-lived, so each game gets a new one. Without it, a direct connection may still work.
+    async function connect(method, value) {
+      if (connecting) return;
+      connecting = true;
+      try {
+        let iceServers = [];
+        if (relayUrl) {
+          try {
+            const reply = await fetch(relayUrl, { method: "POST", signal: AbortSignal.timeout(5000) });
+            if (!reply.ok) throw new Error("HTTP " + reply.status);
+            iceServers = (await reply.json()).iceServers.map(server => ({ ...server, urls: [server.urls].flat() }));
+          } catch (error) { console.warn("No relay login, trying a direct connection only:", error); }
+        }
+        call("SetConnectionOptions", JSON.stringify({ iceServers, relayOnly }));
+        call(method, value);
+      } finally { connecting = false; }
+    }
 
     document.addEventListener("vectorwar", event => {
       const before = state.phase;
@@ -82,17 +105,17 @@
       }
       if (inGame) {
         $("status").textContent = phase === "syncing" ? "Connected. Waiting for the other player's tab…"
-          : phase === "local" ? "Local game" : `Ping ${state.ping} ms · ${state.rollbacks} rollbacks · ${state.desyncs} desyncs`;
+          : phase === "local" ? "Local game" : `${state.route === "Relayed" ? "Relayed" : "Direct"} · Ping ${state.ping} ms · ${state.rollbacks} rollbacks · ${state.desyncs} desyncs`;
         $("controls").textContent = phase === "local"
           ? "Player 0: arrows, Enter to fire. Player 1: WASD, F to fire."
           : `You are player ${state.host ? 0 : 1}: arrows to steer, Space or Enter to fire. Keep this tab visible: browsers pause hidden games.`;
         if (!["local", "syncing", "playing"].includes(before)) canvas.focus();
       }
     });
-    $("host").onclick = () => call("HostGame");
+    $("host").onclick = () => connect("HostGame");
     $("local").onclick = () => call("PlayLocal");
     $("stats").onclick = () => { call("ToggleStats"); canvas.focus(); };
-    $("join").onsubmit = event => { event.preventDefault(); const code = inviteCode($("invite").value); if (code) call("JoinGame", code); };
+    $("join").onsubmit = event => { event.preventDefault(); const code = inviteCode($("invite").value); if (code) connect("JoinGame", code); };
     $("reply-form").onsubmit = event => { event.preventDefault(); if ($("reply").value.trim()) call("AcceptReply", $("reply").value.trim()); };
     document.querySelectorAll(".leave").forEach(button => button.onclick = () => { $("reply").value = ""; call("Leave"); });
     document.querySelectorAll("[data-copy]").forEach(button => button.onclick = async () => {
@@ -104,9 +127,9 @@
     });
 
     createUnityInstance(canvas, {
-      dataUrl: "Build/Web.data.unityweb",
-      frameworkUrl: "Build/Web.framework.js.unityweb",
-      codeUrl: "Build/Web.wasm.unityweb",
+      dataUrl: "Build/WebRelay.data.unityweb",
+      frameworkUrl: "Build/WebRelay.framework.js.unityweb",
+      codeUrl: "Build/WebRelay.wasm.unityweb",
       streamingAssetsUrl: "StreamingAssets",
       companyName: "DefaultCompany",
       productName: "UnityGGPO",
@@ -115,7 +138,7 @@
       unity = instance;
       $("loading").hidden = true;
       $("panel").hidden = false;
-      if (invite) { history.replaceState(null, "", location.pathname + location.search); call("JoinGame", invite); }
+      if (invite) { history.replaceState(null, "", location.pathname + location.search); connect("JoinGame", invite); }
     }).catch(error => { $("progress").hidden = true; $("loading-text").textContent = "The game could not start: " + error; });
   </script>
 </body>
