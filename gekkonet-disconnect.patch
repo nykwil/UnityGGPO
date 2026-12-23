@@ -1,0 +1,35 @@
+--- a/GekkoLib/src/backend.cpp
++++ b/GekkoLib/src/backend.cpp
+@@ -917,7 +917,7 @@
+         }
+ 
+         for (auto& player : *current) {
+-            if (player->address.Equals(addr)) {
++            if (player->address.Equals(addr) && player->GetStatus() != Disconnected) {
+                 player->session_magic = body->rng_data;
+                 if (player->sync_num == 0) {
+                     player->stats.last_sent_sync_message = now;
+@@ -952,6 +952,8 @@
+         }
+ 
+         for (auto& player : *current) {
++            // Disconnect is terminal for this session; delayed sync replies must not revive it.
++            if (player->GetStatus() == Disconnected) continue;
+             if (player->GetStatus() == Connected) {
+                 // connected but the remote is still asking ? maybe high packet loss? send a response again
+                 should_send++;
+--- a/GekkoLib/src/game_session.cpp
++++ b/GekkoLib/src/game_session.cpp
+@@ -672,6 +672,12 @@
+         }
+ 
+         Frame state_frame = _config.limited_saving ? _last_saved_frame : GetConfirmedFrame();
++        // Inputs received in this poll can confirm a frame that was simulated with a wrong
++        // prediction. Its save is corrected only by the next update's rollback, so stay before it.
++        const Frame incorrect = _sync.GetMinIncorrectFrame();
++        if (incorrect != GameInput::NULL_FRAME) {
++            state_frame = std::min(state_frame, incorrect - 1);
++        }
+         const Frame oldest_state = _config.limited_saving
+             ? state_frame
+             : std::max((Frame)-1, state_frame - (Frame)_config.max_input_prediction_window - 1);

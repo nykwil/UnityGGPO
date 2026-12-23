@@ -1,9 +1,39 @@
 {
-  "name": "unityggpo.sharedgame",
-  "version": "1.0.1",
-  "displayName": "UnityGGPO Shared Game Library",
-  "description": "UnityGGPO Shared Game Library",
+  "name": "com.nykwil.sharedgame",
+  "version": "0.3.0",
+  "displayName": "SharedGame",
+  "description": "Unity session lifecycle, local runner and optional UI Toolkit panels on top of the GekkoNet session core.",
+  "unity": "6000.7",
   "dependencies": {
-    "unityggpo.plugin": "1.0.1"
-  }
+    "com.nykwil.gekkonet": "0.1.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "Rollback Duel",
+      "description": "Self-contained SharedGame quick start using the shared runner and UI.",
+      "path": "Samples~/RollbackDuel"
+    },
+    {
+      "displayName": "Unity Transport",
+      "description": "Optional Unity Transport adapter and Rollback Duel integration. Import Rollback Duel and install Unity Transport first.",
+      "path": "Samples~/UnityTransport"
+    }
+  ],
+  "keywords": [
+    "rollback",
+    "netcode",
+    "gekkonet",
+    "deterministic",
+    "multiplayer"
+  ],
+  "author": {
+    "name": "nykwil",
+    "url": "https://github.com/nykwil"
+  },
+  "license": "MIT",
+  "documentationUrl": "https://github.com/nykwil/UnityGGPO/tree/v2.0.0-pre.4/Unity/Packages/SharedGame#readme",
+  "changelogUrl": "https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.4/Unity/Packages/SharedGame/CHANGELOG.md",
+  "licensesUrl": "https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.4/Unity/Packages/SharedGame/LICENSE.md"
 }

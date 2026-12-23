@@ -1,0 +1,15 @@
+name = "vectorwar-relay"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Sites that may request relay logins, separated by commas.
+ALLOWED_ORIGINS = "https://nykwil.github.io"
+# How long one login works. It must cover creating the invite and the whole game.
+LOGIN_SECONDS = "7200"
+
+# At most 10 logins per visitor address per minute.
+[[ratelimits]]
+name = "LOGIN_LIMIT"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }

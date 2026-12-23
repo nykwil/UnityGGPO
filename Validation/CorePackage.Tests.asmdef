@@ -1,0 +1,1 @@
+{"name":"Nykwil.GekkoNet.CorePackage.Tests","references":["Nykwil.GekkoNet","Nykwil.GekkoNet.Session"],"includePlatforms":["Editor"],"optionalUnityReferences":["TestAssemblies"]}
