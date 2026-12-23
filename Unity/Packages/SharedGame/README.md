@@ -128,9 +128,9 @@ Register spectator endpoints separately from Players. SpectatorHostIndex default
 
 ## Optional UI
 
-Unity 6.5 (6000.5) is the minimum supported version. `Runtime/UI` contains `Nykwil.SharedGame.UI`, Session.uxml and Session.uss. Assign its manager and PanelRenderer explicitly. `Runtime/Diagnostics` contains a separate assembly and editable panel assets. Assign the same manager and basic controls. Panels require a PanelSettings asset and theme.
+Unity 6.7 LTS (6000.7) is the supported version. `Runtime/UI` contains `Nykwil.SharedGame.UI`, Session.uxml and Session.uss. Assign its manager and PanelRenderer explicitly. `Runtime/Diagnostics` contains a separate assembly and editable panel assets. Assign the same manager and basic controls. Panels require a PanelSettings asset and theme.
 
-The session menu can be hidden during play. The Menu/Hide menu button stays on screen and never takes keyboard focus, `menuKey` (F1 by default; set None to disable) toggles it from the keyboard, and scripts can call `SetMenuVisible`/`ToggleMenu` or listen to `MenuVisibilityChanged`. Untick the serialized "Menu Visible" to start hidden. The menu reappears automatically when an error is shown or the session stops.
+The session menu can be hidden during play. The Menu/Hide menu button stays on screen and never takes keyboard focus, `menuKey` (F1 by default; set None to disable) toggles it from the keyboard, and scripts can call `SetMenuVisible`/`ToggleMenu` or listen to `MenuVisibilityChanged`. A game with its own menu can deactivate this one and still control the diagnostics panel with `SetDiagnosticsVisible`. Untick the serialized "Menu Visible" to start hidden. The menu reappears automatically when an error is shown or the session stops.
 
 Controllers register versioned UI reload callbacks in OnEnable and unregister them in OnDisable. Reloading a UXML tree detaches old controls and binds the new tree; disabling/re-enabling retained content does not duplicate handlers. Diagnostics and projected player labels rebuild their UI while the simulation continues. The old Unity 6.0/UIDocument path is not retained.
 
@@ -144,4 +144,4 @@ Import **Rollback Duel**, then choose **GekkoNet → Create SharedGame Rollback 
 
 For an optional custom transport example, also install Unity Transport and import the **Unity Transport** sample. Its scene uses the same game and connection UI with a NetworkDriver-backed adapter. The core package has no Transport/Collections dependency. [Sample instructions](Samples~/UnityTransport/README.md) explain installation and the callback ownership model. Game-specific managers override GameManager.CreateTransport to supply one (returning null keeps the built-in UDP adapter); the runner owns the resulting transport. GameManager.InputOverride replaces CreateInputSource for scripted drivers such as validation players, and SessionValidationHarness provides the shared command-line validation flow.
 
-See [repository validation](https://github.com/nykwil/UnityGGPO/blob/master/docs/VALIDATION.md) for the test suites and how to run them.
+See [repository validation](https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.1/docs/VALIDATION.md) for the test suites and how to run them.

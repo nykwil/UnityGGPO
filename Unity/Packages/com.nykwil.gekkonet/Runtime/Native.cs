@@ -6,7 +6,11 @@ namespace Nykwil.GekkoNet
     // Layouts mirror GekkoLib/include/gekkonet.h. C bools occupy one byte.
     public static unsafe class Native
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        const string Library = "__Internal"; // Plugins/WebGL/libGekkoNet.a, linked into the player.
+#else
         const string Library = "GekkoNet";
+#endif
         public enum SessionType { Game, Stress, Spectate, Replay }
         public enum PlayerType { Local, Remote, Spectator }
         public enum GameEventType { Empty = -1, Advance, Save, Load }
@@ -68,9 +72,16 @@ namespace Nykwil.GekkoNet
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool gekko_destroy(ref IntPtr session);
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] public static extern void gekko_start(IntPtr session, ref Config config);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // Browsers have no UDP sockets, so the web library is built without this adapter. Supply a transport instead.
+        public static IntPtr gekko_default_adapter(ushort port) =>
+            throw new PlatformNotSupportedException("A browser cannot open UDP ports. Use a transport such as WebRtcTransport.");
+        public static bool gekko_default_adapter_destroy() => true;
+#else
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] public static extern IntPtr gekko_default_adapter(ushort port);
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool gekko_default_adapter_destroy();
+#endif
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] [return: MarshalAs(UnmanagedType.I1)]
         public static extern bool gekko_disconnect_actor(IntPtr session, int actor);
         [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] public static extern void gekko_set_disconnect_timeout(IntPtr session, uint timeout);

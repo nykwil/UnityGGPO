@@ -174,9 +174,12 @@ namespace SharedGame.UI {
             });
             message.RemoveFromClassList("error"); message.text = "Session started";
         });
-        void ToggleDiagnostics() {
-            DiagnosticsVisible = !DiagnosticsVisible;
-            DiagnosticsVisibilityChanged?.Invoke(DiagnosticsVisible);
+        void ToggleDiagnostics() => SetDiagnosticsVisible(!DiagnosticsVisible);
+        /// <summary>Shows or hides the diagnostics panel. Works while this menu is inactive, e.g. when a game has its own menu.</summary>
+        public void SetDiagnosticsVisible(bool visible) {
+            if (DiagnosticsVisible == visible) return;
+            DiagnosticsVisible = visible;
+            DiagnosticsVisibilityChanged?.Invoke(visible);
         }
         void RunningChanged(bool running) {
             if (!bound) return;

@@ -2,8 +2,8 @@
   "name": "com.nykwil.gekkonet",
   "version": "0.1.0",
   "displayName": "GekkoNet for Unity",
-  "description": "C API bindings for the pinned GekkoNet Windows x64 library and an engine-independent rollback session core.",
-  "unity": "6000.5",
+  "description": "C API bindings for the pinned GekkoNet library on Windows x64 and Web, an engine-independent rollback session core and a WebRTC transport.",
+  "unity": "6000.7",
   "keywords": [
     "rollback",
     "netcode",
@@ -16,7 +16,7 @@
     "url": "https://github.com/nykwil"
   },
   "license": "MIT",
-  "documentationUrl": "https://github.com/nykwil/UnityGGPO/tree/master/Unity/Packages/com.nykwil.gekkonet#readme",
-  "changelogUrl": "https://github.com/nykwil/UnityGGPO/blob/master/Unity/Packages/com.nykwil.gekkonet/CHANGELOG.md",
-  "licensesUrl": "https://github.com/nykwil/UnityGGPO/blob/master/Unity/Packages/com.nykwil.gekkonet/LICENSE.md"
+  "documentationUrl": "https://github.com/nykwil/UnityGGPO/tree/v2.0.0-pre.1/Unity/Packages/com.nykwil.gekkonet#readme",
+  "changelogUrl": "https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.1/Unity/Packages/com.nykwil.gekkonet/CHANGELOG.md",
+  "licensesUrl": "https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.1/Unity/Packages/com.nykwil.gekkonet/LICENSE.md"
 }

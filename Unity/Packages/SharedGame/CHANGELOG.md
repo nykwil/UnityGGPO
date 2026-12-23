@@ -3,6 +3,7 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## [0.3.0] - Unreleased
 ### Changed
+- Supports Unity 6.7 LTS (6000.7).
 - The session core (`IGame` and the other contracts, `GekkoRunner`, `SessionOptions`, `GameInfo`, `SessionDiagnostics`, `SnapshotChecksum`, `SessionScheduler`) moved to `com.nykwil.gekkonet` as the `Nykwil.GekkoNet.Session` assembly and namespace. Add `using Nykwil.GekkoNet.Session;` and a `Nykwil.GekkoNet.Session` assembly reference where these types are used. `GameManager`, `LocalRunner` and the UI stay in `SharedGame`.
 - Diagnostics samples in network sessions show the latest native save's frame and checksum instead of saving the presented state; `SessionDiagnostics.SampleState` is removed.
 - `SessionOptions.Copy()` is public.
@@ -16,6 +17,7 @@ All notable changes to this package are documented here. The format follows [Kee
 - `GameManager.OnStateChanged` fires only on updates that simulated at least one frame.
 
 ### Added
+- `SharedGameUI.SetDiagnosticsVisible`, for games that replace the session menu but keep the diagnostics panel.
 - `GameManager.CreateTransport` hook for custom network transports (returning null keeps the built-in UDP adapter).
 - `GameManager.InputOverride` for scripted input drivers.
 - `SharedGameUI` menu toggle: an always-visible, pointer-only Menu/Hide menu button, a `menuKey` shortcut (F1 by default; uses the Input System when installed, otherwise the legacy Input Manager), and `MenuVisible`, `SetMenuVisible`, `ToggleMenu` and `MenuVisibilityChanged` for scripts. Errors and stopped sessions show the menu again.

@@ -1,8 +1,8 @@
-param([ValidateSet('Mono','IL2CPP')][string]$Backend='Mono',[switch]$Tests,[ValidateSet('EditMode','PlayMode')][string]$TestMode='EditMode',[string]$Editor='D:/Unity/6000.6.0f1/Editor/Unity.exe',[string]$ProjectName='transport-example')
+param([ValidateSet('Mono','IL2CPP')][string]$Backend='Mono',[switch]$Tests,[ValidateSet('EditMode','PlayMode')][string]$TestMode='EditMode',[string]$Editor='D:/Unity/6000.7.1f1/Editor/Unity.exe',[string]$ProjectName='transport-example')
 $ErrorActionPreference='Stop'
 $root=Split-Path $PSScriptRoot -Parent
 $version=Split-Path (Split-Path (Split-Path $Editor -Parent) -Parent) -Leaf
-if($version -match '^(\d+)\.(\d+)\.' -and ([int]$Matches[1] -lt 6000 -or ([int]$Matches[1] -eq 6000 -and [int]$Matches[2] -lt 5))){throw 'The Panel Renderer samples require Unity 6.5 or newer.'}
+if($version -match '^(\d+)\.(\d+)\.' -and ([int]$Matches[1] -lt 6000 -or ([int]$Matches[1] -eq 6000 -and [int]$Matches[2] -lt 7))){throw 'The samples support Unity 6.7 LTS or newer.'}
 if($ProjectName -notmatch '^transport-[a-zA-Z0-9_-]+$'){throw 'Use a transport- project name.'}
 $project=Join-Path $root "build/$ProjectName"
 New-Item -ItemType Directory -Force -Path "$project/Assets/Editor","$project/ProjectSettings","$project/Packages" | Out-Null
@@ -10,7 +10,7 @@ Copy-Item -LiteralPath "$root/Validation/Transport/TransportPackageInstaller.cs"
 $version=Split-Path (Split-Path (Split-Path $Editor -Parent) -Parent) -Leaf
 "m_EditorVersion: $version" | Set-Content -LiteralPath "$project/ProjectSettings/ProjectVersion.txt"
 $manifest=Join-Path $project 'Packages/manifest.json'
-if(!(Test-Path -LiteralPath $manifest) -or (Get-Content -Raw -LiteralPath $manifest|ConvertFrom-Json).dependencies.'com.unity.transport' -ne '2.7.4'){
+if(!(Test-Path -LiteralPath $manifest) -or (Get-Content -Raw -LiteralPath $manifest|ConvertFrom-Json).dependencies.'com.unity.transport' -ne '6.7.0'){
     $install=Start-Process -FilePath $editor -ArgumentList @('-batchmode','-nographics','-projectPath',$project,'-executeMethod','TransportPackageInstaller.Install','-logFile',"$project/install.log") -WindowStyle Hidden -Wait -PassThru
     if($install.ExitCode -ne 0){throw "Package installation failed: $project/install.log"}
 }

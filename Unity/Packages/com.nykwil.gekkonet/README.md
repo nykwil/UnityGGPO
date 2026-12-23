@@ -1,6 +1,6 @@
 # GekkoNet for Unity
 
-Direct P/Invoke bindings to the pinned upstream GekkoNet C API, native statistics types and a Windows x64 DLL, plus an engine-independent session core. This package has no UI, gameplay or Unity package dependencies. SharedGame adds a Unity session lifecycle (`GameManager`), a local runner and optional UI; its importable Rollback Duel sample demonstrates integration.
+Direct P/Invoke bindings to the pinned upstream GekkoNet C API, native statistics types and Windows x64 and Web libraries, plus an engine-independent session core and a WebRTC transport for browsers. This package has no UI, gameplay or Unity package dependencies. SharedGame adds a Unity session lifecycle (`GameManager`), a local runner and optional UI; its importable Rollback Duel sample demonstrates integration.
 
 ## Session core
 
@@ -12,17 +12,25 @@ The `Nykwil.GekkoNet.Session` assembly and namespace have no UnityEngine referen
 - **Diagnostics** never call `SaveState`: `SampleDiagnostics` reports the frame and checksum of the latest native save (frame -1, checksum 0 before the first save).
 - **Late spectators** receive the host's portable save, so a game whose saves are only handles cannot serve spectators that join after the start.
 
+## Web
+
+`Nykwil.GekkoNet.WebRtc` connects two Unity Web players directly, or through a TURN relay you supply in `WebRtcOptions` when their networks do not allow that. `WebRtcConnection` opens the data channel: the host shares its `LocalCode` with the guest, the guest calls `Join` with it and returns its own `LocalCode`, and the host passes that to `AcceptReply`. When `State` is `Connected`, create a `WebRtcTransport` in the runner's transport factory for a two-player peer session. `Route` tells whether the traffic is relayed. The runner disposes the transport; dispose the connection yourself.
+
+The assembly compiles on every platform, but `WebRtcConnection.IsSupported` is true only in Web players. The Web library has no UDP adapter, so a network session there always needs a transport. See the repository README for STUN, relay and hidden-tab limits.
+
 ## Ownership and ABI
 
 Create a session, configure it, add actors in stable player-index order and consume every returned save/load/advance event in order. Write snapshot length and FNV-1a checksum through save output pointers. Returned pointers are native-owned and must not survive an update. Use one creating thread.
 
 The built-in UDP adapter owns a process-wide socket. Allow one network session per process. Destroy the session before the adapter, including every failed startup. Calling gekko_default_adapter a second time replaces the previous socket; SharedGame prevents that misuse.
 
-Bindings cover players, spectators, stress sessions, disconnects, timeouts, input delay, prediction configuration and statistics. Replay/custom transport APIs and runahead controls are outside this release scope. C bool fields use bytes; bool return values use I1 marshalling.
+Bindings cover players, spectators, stress sessions, disconnects, timeouts, input delay, prediction configuration and statistics. Replay APIs and runahead controls are outside this release scope. C bool fields use bytes; bool return values use I1 marshalling.
 
 Validation/native_abi.cpp checks native sizes, offsets, unions, enums and bool representation against the layouts tested by managed CoreChecks. These checks are Windows x64 specific.
 
 ## Native build
+
+build_gekkonet_web.ps1 builds the static Web library with the Emscripten toolchain of the supported Unity editor. For Windows:
 
 Run build_gekkonet.ps1 from the repository using Visual Studio C++ tools and CMake supporting the selected generator. The script initializes the pinned submodule, builds the direct upstream shared library and records source revision, header/binary SHA-256 and toolchain provenance. The Microsoft Visual C++ x64 runtime is required.
 
@@ -30,4 +38,4 @@ The pinned revision is 45dac7e50fd3ac2d5c94be1fafa6f0d3214a9cea. The reproducibl
 
 ## Compatibility
 
-Unity package API target: 6000.5+ (matching package.json). Tested core/interop code: Unity 6000.6.0f1 and 7000.0.0a12 on Windows x64. The latter applies only to that alpha. See the repository's docs/VALIDATION.md for tests, limitations and release blockers. No other platform binaries are shipped or promised.
+Supported: Unity 6.7 LTS (6000.7) on Windows x64 and Web. See the repository's docs/VALIDATION.md for tests and limitations. No other platform binaries are shipped or promised.

@@ -6,7 +6,7 @@ public static class TransportPackageInstaller {
     static AddAndRemoveRequest request;
     static double deadline;
     public static void Install() {
-        request = Client.AddAndRemove(new[] { "com.unity.transport@2.7.4", "com.unity.test-framework@1.8.0",
+        request = Client.AddAndRemove(new[] { "com.unity.transport@6.7.0", "com.unity.test-framework@1.9.0",
             "com.unity.modules.uielements@1.0.0", "com.unity.modules.jsonserialize@1.0.0", "com.unity.modules.screencapture@1.0.0" });
         deadline = EditorApplication.timeSinceStartup + 600;
         EditorApplication.update += Poll;

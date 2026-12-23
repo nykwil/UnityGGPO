@@ -2,7 +2,7 @@ name: Validate
 
 on:
   push:
-    branches: [master]
+    branches: [master, gekkonet-session-core]
   pull_request:
   workflow_dispatch:
 
@@ -32,6 +32,13 @@ jobs:
 
       - name: Package hygiene (metas, native provenance, versions)
         run: ./scripts/check-packages.ps1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Relay login Worker
+        run: node scripts/test-relay-worker.mjs
 
       - name: Native C ABI layout (compile-time asserts)
         run: |

@@ -1,6 +1,6 @@
 param(
-    [string]$Editor = 'D:/Unity/6000.6.0f1/Editor/Unity.exe',
-    [string]$Name = 'unity66',
+    [string]$Editor = 'D:/Unity/6000.7.1f1/Editor/Unity.exe',
+    [string]$Name = 'unity67',
     [switch]$CoreOnly,
     [switch]$PlayMode,
     [switch]$NoDomainReload
@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $version = Split-Path (Split-Path (Split-Path $Editor -Parent) -Parent) -Leaf
-if($version -match '^(\d+)\.(\d+)\.' -and ([int]$Matches[1] -lt 6000 -or ([int]$Matches[1] -eq 6000 -and [int]$Matches[2] -lt 5))){throw 'Panel Renderer requires Unity 6.5 or newer.'}
+if($version -match '^(\d+)\.(\d+)\.' -and ([int]$Matches[1] -lt 6000 -or ([int]$Matches[1] -eq 6000 -and [int]$Matches[2] -lt 7))){throw 'The packages support Unity 6.7 LTS or newer.'}
 if ($Name -notmatch '^[a-zA-Z0-9_-]+$') { throw 'Use a simple validation name.' }
 $project = Join-Path $root "build/validation-$Name"
 foreach ($folder in @('Assets','Packages','ProjectSettings')) {
@@ -43,10 +43,10 @@ if (!$CoreOnly) {
     Copy-Item -LiteralPath "$root/Unity/Assets/Editor" -Destination "$project/Assets" -Recurse -Force
 }
 @'
-{"dependencies":{"com.unity.inputsystem":"1.20.1","com.unity.test-framework":"1.8.0","com.unity.modules.uielements":"1.0.0","com.unity.modules.physics":"1.0.0","com.unity.modules.imgui":"1.0.0","com.unity.modules.jsonserialize":"1.0.0"}}
+{"dependencies":{"com.unity.inputsystem":"6.7.0","com.unity.test-framework":"1.9.0","com.unity.modules.uielements":"1.0.0","com.unity.modules.physics":"1.0.0","com.unity.modules.imgui":"1.0.0","com.unity.modules.jsonserialize":"1.0.0"}}
 '@ | Set-Content -LiteralPath "$project/Packages/manifest.json"
 if ($CoreOnly) {
-    '{"dependencies":{"com.unity.test-framework":"1.8.0"}}' | Set-Content -LiteralPath "$project/Packages/manifest.json"
+    '{"dependencies":{"com.unity.test-framework":"1.9.0"}}' | Set-Content -LiteralPath "$project/Packages/manifest.json"
 }
 # The example assets can reference art outside this isolated compiler/test project.
 $mode = if ($PlayMode) { 'PlayMode' } else { 'EditMode' }

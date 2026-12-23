@@ -4,7 +4,7 @@ This optional sample carries GekkoNet packets over Unity Transport's NetworkDriv
 
 ## Run it
 
-1. Use Unity 6.5 or newer. Install GekkoNet for Unity and SharedGame, then install `com.unity.transport` through Package Manager. Unity 6.6 supplies its core Transport package.
+1. Use Unity 6.7 LTS. Install GekkoNet for Unity and SharedGame, then install `com.unity.transport` through Package Manager. Unity 6.7 supplies its core Transport package.
 2. Import **Rollback Duel**, then **Unity Transport**, from SharedGame's Samples tab. This sample extends Rollback Duel and reuses its game, controls, editable UXML/USS and the SharedGame connection screen.
 3. Choose **GekkoNet → Create Unity Transport Rollback Duel Scene**. The editor tool assigns the documents and manager explicitly.
 4. Build a Windows x64 player. Launch one process per player. Choose Peer mode, use the same ordered 2–4-player roster, and choose a different local player index in each process. For a local test use 127.0.0.1 with distinct ports, e.g. 7000 and 7001.
@@ -46,4 +46,4 @@ Reusable repository commands:
 ./scripts/run-transport-validation.ps1 -Players 2 -Impaired -CrossBackend -BasePort 35500
 ```
 
-Tests exercise native callback datagrams/address identity, expected occupied-port failure, exclusive sample ownership, repeated disposal/socket reuse and callback error containment. PlayMode verifies manager stop/disable cleanup. The sample UI uses PanelRenderer and requires Unity 6.5+. Build and multi-peer commands are in `docs/VALIDATION.md` in the repository.
+Tests exercise native callback datagrams/address identity, expected occupied-port failure, exclusive sample ownership, repeated disposal/socket reuse and callback error containment. PlayMode verifies manager stop/disable cleanup. The sample UI uses PanelRenderer and requires Unity 6.7 LTS. Build and multi-peer commands are in `docs/VALIDATION.md` in the repository.

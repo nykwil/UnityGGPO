@@ -11,7 +11,8 @@ namespace VectorWar {
                 if (keyboard.downArrowKey.isPressed) input |= VWConstants.INPUT_BREAK;
                 if (keyboard.leftArrowKey.isPressed) input |= VWConstants.INPUT_ROTATE_LEFT;
                 if (keyboard.rightArrowKey.isPressed) input |= VWConstants.INPUT_ROTATE_RIGHT;
-                if (keyboard.rightCtrlKey.isPressed) input |= VWConstants.INPUT_FIRE;
+                // Enter and Space also fire: in a browser, Ctrl held with W would close the tab.
+                if (keyboard.rightCtrlKey.isPressed || keyboard.enterKey.isPressed || keyboard.spaceKey.isPressed) input |= VWConstants.INPUT_FIRE;
                 if (keyboard.rightShiftKey.isPressed) input |= VWConstants.INPUT_BOMB;
             } else if (controllerId == 1) {
                 if (keyboard.wKey.isPressed) input |= VWConstants.INPUT_THRUST;

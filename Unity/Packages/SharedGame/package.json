@@ -3,7 +3,7 @@
   "version": "0.3.0",
   "displayName": "SharedGame",
   "description": "Unity session lifecycle, local runner and optional UI Toolkit panels on top of the GekkoNet session core.",
-  "unity": "6000.5",
+  "unity": "6000.7",
   "dependencies": {
     "com.nykwil.gekkonet": "0.1.0"
   },
@@ -31,7 +31,7 @@
     "url": "https://github.com/nykwil"
   },
   "license": "MIT",
-  "documentationUrl": "https://github.com/nykwil/UnityGGPO/tree/master/Unity/Packages/SharedGame#readme",
-  "changelogUrl": "https://github.com/nykwil/UnityGGPO/blob/master/Unity/Packages/SharedGame/CHANGELOG.md",
-  "licensesUrl": "https://github.com/nykwil/UnityGGPO/blob/master/Unity/Packages/SharedGame/LICENSE.md"
+  "documentationUrl": "https://github.com/nykwil/UnityGGPO/tree/v2.0.0-pre.1/Unity/Packages/SharedGame#readme",
+  "changelogUrl": "https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.1/Unity/Packages/SharedGame/CHANGELOG.md",
+  "licensesUrl": "https://github.com/nykwil/UnityGGPO/blob/v2.0.0-pre.1/Unity/Packages/SharedGame/LICENSE.md"
 }
