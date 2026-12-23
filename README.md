@@ -28,8 +28,8 @@ Add both packages to your project's `Packages/manifest.json`. Git dependencies a
 
 ```json
 "dependencies": {
-  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.1",
-  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.1"
+  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.2",
+  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.2"
 }
 ```
 

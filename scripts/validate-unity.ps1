@@ -42,8 +42,9 @@ if (!$CoreOnly) {
     Copy-Item -LiteralPath "$root/Unity/Packages/SharedGame/Samples~/RollbackDuel" -Destination "$project/Assets" -Recurse -Force
     Copy-Item -LiteralPath "$root/Unity/Assets/Editor" -Destination "$project/Assets" -Recurse -Force
 }
+# SharedGame must bring the modules it uses itself, so only the test project's own needs are listed.
 @'
-{"dependencies":{"com.unity.inputsystem":"6.7.0","com.unity.test-framework":"1.9.0","com.unity.modules.uielements":"1.0.0","com.unity.modules.physics":"1.0.0","com.unity.modules.imgui":"1.0.0","com.unity.modules.jsonserialize":"1.0.0"}}
+{"dependencies":{"com.unity.inputsystem":"6.7.0","com.unity.test-framework":"1.9.0","com.unity.modules.physics":"1.0.0","com.unity.modules.imgui":"1.0.0"}}
 '@ | Set-Content -LiteralPath "$project/Packages/manifest.json"
 if ($CoreOnly) {
     '{"dependencies":{"com.unity.test-framework":"1.9.0"}}' | Set-Content -LiteralPath "$project/Packages/manifest.json"

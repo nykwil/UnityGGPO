@@ -4,6 +4,7 @@ All notable changes to this package are documented here. The format follows [Kee
 ## [0.3.0] - Unreleased
 ### Changed
 - Supports Unity 6.7 LTS (6000.7).
+- Declares the built-in JSON Serialize and UI Elements modules it uses, so it also installs in an empty project.
 - The session core (`IGame` and the other contracts, `GekkoRunner`, `SessionOptions`, `GameInfo`, `SessionDiagnostics`, `SnapshotChecksum`, `SessionScheduler`) moved to `com.nykwil.gekkonet` as the `Nykwil.GekkoNet.Session` assembly and namespace. Add `using Nykwil.GekkoNet.Session;` and a `Nykwil.GekkoNet.Session` assembly reference where these types are used. `GameManager`, `LocalRunner` and the UI stay in `SharedGame`.
 - Diagnostics samples in network sessions show the latest native save's frame and checksum instead of saving the presented state; `SessionDiagnostics.SampleState` is removed.
 - `SessionOptions.Copy()` is public.
