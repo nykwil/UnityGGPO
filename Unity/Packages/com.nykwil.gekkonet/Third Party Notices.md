@@ -1,6 +1,6 @@
 # GekkoNet
 
-Native library built from https://github.com/HeatXD/GekkoNet at commit 45dac7e50fd3ac2d5c94be1fafa6f0d3214a9cea.
+Native library built from https://github.com/HeatXD/GekkoNet at commit 14cbd83db794049fab0ab7940d83345298117b7d.
 
 BSD 2-Clause License
 
