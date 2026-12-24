@@ -39,8 +39,8 @@ Add both packages to your project's `Packages/manifest.json`. Git dependencies a
 
 ```json
 "dependencies": {
-  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.4",
-  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.4"
+  "com.nykwil.gekkonet": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/com.nykwil.gekkonet#v2.0.0-pre.5",
+  "com.nykwil.sharedgame": "https://github.com/nykwil/UnityGGPO.git?path=/Unity/Packages/SharedGame#v2.0.0-pre.5"
 }
 ```
 
@@ -89,7 +89,7 @@ Open the `Unity` directory with Unity 6000.7.1f1 and play the VectorWar scene. C
 
 ## Building the native libraries
 
-Initialize the pinned submodule, then run `./build_gekkonet.ps1`. The script selects Visual Studio's bundled CMake when needed, applies the checked-in [disconnect and late-spectator fixes](gekkonet-disconnect.patch) to an isolated source copy and records source, patch, toolchain and binary provenance. The upstream checkout stays clean, and two builds produced identical DLL bytes.
+Initialize the pinned submodule, then run `./build_gekkonet.ps1`. The script selects Visual Studio's bundled CMake when needed, applies the checked-in [disconnect fix](gekkonet-disconnect.patch) to an isolated source copy and records source, patch, toolchain and binary provenance. The upstream checkout stays clean, and two builds produced identical DLL bytes.
 
 `./build_gekkonet_web.ps1` (PowerShell 7) does the same for the Web library with the Emscripten toolchain inside the Unity editor's Web Build Support module. Rebuild it when the supported Unity version changes its Emscripten version. Third-party licenses ship beside the native package.
 

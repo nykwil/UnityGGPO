@@ -34,7 +34,7 @@ build_gekkonet_web.ps1 builds the static Web library with the Emscripten toolcha
 
 Run build_gekkonet.ps1 from the repository using Visual Studio C++ tools and CMake supporting the selected generator. The script initializes the pinned submodule, builds the direct upstream shared library and records source revision, header/binary SHA-256 and toolchain provenance. The Microsoft Visual C++ x64 runtime is required.
 
-The pinned revision is 45dac7e50fd3ac2d5c94be1fafa6f0d3214a9cea. The reproducible build applies gekkonet-disconnect.patch to a copy of that source. This makes disconnection terminal for the session: delayed handshake replies cannot revive departed actors and cause collateral disconnect claims. It also keeps the host from sending a late spectator a state that still contains a wrong input prediction, which made that spectator show a different game. The C API and ABI remain unchanged; build-provenance.json records the patch and DLL hashes. The BSD, Asio and zpp_bits licenses are included.
+The pinned revision is 14cbd83db794049fab0ab7940d83345298117b7d. The reproducible build applies gekkonet-disconnect.patch to a copy of that source. This makes disconnection terminal for the session: delayed handshake replies cannot revive departed actors and cause collateral disconnect claims. The same fix is proposed upstream in [HeatXD/GekkoNet#66](https://github.com/HeatXD/GekkoNet/pull/66). The C API and ABI remain unchanged; build-provenance.json records the patch and DLL hashes. The BSD, Asio and zpp_bits licenses are included.
 
 ## Compatibility
 

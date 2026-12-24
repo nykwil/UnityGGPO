@@ -4,9 +4,9 @@ All notable changes to this package are documented here. The format follows [Kee
 ## [0.1.0] - Unreleased
 ### Added
 - Web support: a static WebAssembly GekkoNet library with build provenance, and the `Nykwil.GekkoNet.WebRtc` assembly (`WebRtcConnection`, `WebRtcOptions`, `WebRtcTransport`) for two-player browser sessions, direct or through a TURN relay.
-- P/Invoke bindings for the GekkoNet C API pinned at 45dac7e50fd3ac2d5c94be1fafa6f0d3214a9cea: sessions, players, spectators, stress sessions, disconnects, timeouts, input delay, prediction window and statistics.
+- P/Invoke bindings for the GekkoNet C API pinned at 14cbd83db794049fab0ab7940d83345298117b7d: sessions, players, spectators, stress sessions, disconnects, timeouts, input delay, prediction window and statistics.
 - Windows x64 native library built reproducibly with the session-terminal disconnect patch, with build provenance.
-- Native fix: a spectator that joins during play no longer sometimes starts from a mispredicted state and silently shows a different game.
+- Native fixes from GekkoNet: a spectator that joins during play no longer sometimes starts from a mispredicted state and silently shows a different game, and a small malformed packet can no longer claim gigabytes of memory.
 - `Nykwil.GekkoNet.Session` assembly and namespace, moved from SharedGame and free of UnityEngine references: game and input contracts, `GekkoRunner`, `SessionOptions`, `GameInfo`, `SessionDiagnostics`, `SnapshotChecksum` and `SessionScheduler`.
 - `ISnapshotChecksum`, letting a game supply the checksum peers compare for desync detection.
 - `SessionOptions.ThrowOnDesync`, `GekkoRunner.Desynced` and `SessionDiagnostics.LastDesync` for handling desyncs without an exception.
