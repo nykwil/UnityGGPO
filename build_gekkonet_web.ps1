@@ -12,15 +12,11 @@ if (!(Test-Path -LiteralPath "$emscripten/em++.bat")) { throw "Web Build Support
 if ($LASTEXITCODE) { throw 'Submodule checkout failed' }
 if (& git -C "$root/GekkoNet" status --porcelain) { throw 'The native submodule contains local edits. Refusing to mislabel an unpinned binary.' }
 
-# Patch a copy, so the upstream checkout stays clean.
 $work = "$root/build/gekkonet-web"
-foreach ($folder in 'source', 'obj', 'libGekkoNet.a') {
+foreach ($folder in 'obj', 'libGekkoNet.a') {
     if (Test-Path -LiteralPath "$work/$folder") { Remove-Item -LiteralPath "$work/$folder" -Recurse -Force }
 }
-New-Item -ItemType Directory -Force -Path "$work/source", "$work/obj" | Out-Null
-Copy-Item -LiteralPath "$root/GekkoNet/GekkoLib" -Destination "$work/source" -Recurse
-& git -C $root apply --directory=build/gekkonet-web/source "$root/gekkonet-disconnect.patch"
-if ($LASTEXITCODE) { throw 'The native patch did not apply cleanly.' }
+New-Item -ItemType Directory -Force -Path "$work/obj" | Out-Null
 
 # Unity's own Emscripten settings, including its prebuilt read-only cache.
 $variables = @{ EM_CONFIG = "$tools/.emscripten"; EMSDK_PYTHON = "$tools/python/python.exe" }
@@ -28,7 +24,7 @@ $previous = @{}
 foreach ($name in $variables.Keys) { $previous[$name] = [Environment]::GetEnvironmentVariable($name); Set-Item "env:$name" $variables[$name] }
 
 $flags = '-std=gnu++20', '-O3', '-DNDEBUG', '-DGEKKONET_STATIC', '-DGEKKONET_NO_ASIO'
-Push-Location "$work/source/GekkoLib"
+Push-Location "$root/GekkoNet/GekkoLib"
 try {
     $sources = Get-ChildItem -LiteralPath 'src' -Filter *.cpp | Sort-Object Name
     # Relative paths keep the checkout location out of the archive.
@@ -36,14 +32,14 @@ try {
         $name = $_.BaseName
         $emxx = $using:emscripten + '/em++.bat'
         $options = $using:flags
-        & $emxx @options -Iinclude -Iinclude/private -Ithirdparty -c "src/$name.cpp" -o "../../obj/$name.o"
+        & $emxx @options -Iinclude -Iinclude/private -Ithirdparty -c "src/$name.cpp" -o "../../build/gekkonet-web/obj/$name.o"
         if ($LASTEXITCODE) { throw "Compiling $name.cpp failed." }
     }
     $sources | ForEach-Object -Parallel $compile -ThrottleLimit 6
-    $objects = $sources | ForEach-Object { "../../obj/$($_.BaseName).o" }
+    $objects = $sources | ForEach-Object { "../../build/gekkonet-web/obj/$($_.BaseName).o" }
     $missing = $objects | Where-Object { !(Test-Path -LiteralPath $_) }
     if ($missing) { throw "Not compiled: $($missing -join ', ')" }
-    & "$emscripten/emar.bat" rcsD '../../libGekkoNet.a' @objects
+    & "$emscripten/emar.bat" rcsD '../../build/gekkonet-web/libGekkoNet.a' @objects
     if ($LASTEXITCODE) { throw 'Creating the archive failed.' }
 } finally {
     Pop-Location
@@ -57,8 +53,6 @@ $revision = & git -C "$root/GekkoNet" rev-parse HEAD
 [ordered]@{
     source = 'https://github.com/HeatXD/GekkoNet'
     revision = $revision
-    patch = 'gekkonet-disconnect.patch'
-    patchSha256 = (Get-FileHash -LiteralPath "$root/gekkonet-disconnect.patch").Hash
     platform = 'WebAssembly (wasm32)'
     configuration = $flags -join ' '
     emscriptenVersion = (Get-Content -Raw -LiteralPath "$emscripten/emscripten-version.txt").Trim().Trim('"')

@@ -132,7 +132,12 @@ public static class CoreChecks {
                 raised++;
                 Require(report.PlayerIndex == -1 && report.Frame > 0 && report.LocalChecksum != report.RemoteChecksum, "Desync report contents");
             };
-            for (int i = 0; i < 200; i++) runner.Tick();
+            for (int i = 0; i < 200; i++) {
+                runner.Tick();
+                int reported = raised;
+                runner.Poll();
+                Require(raised == reported, "Poll reported the same desync again");
+            }
             Require(raised > 0 && raised == runner.Diagnostics.DesyncCount && runner.Game.FrameNumber == 200, "Desync event without throwing");
             Require(runner.Diagnostics.LastDesync.LocalChecksum != runner.Diagnostics.LastDesync.RemoteChecksum, "LastDesync not recorded");
         }

@@ -132,6 +132,7 @@ namespace Nykwil.GekkoNet.Session {
             // Every pointer below belongs to this update only. Saves can feed later loads in the same batch.
             long networkStart = Stopwatch.GetTimestamp();
             var events = Native.gekko_update_session(session, out int count);
+            consumedEvents = 0; // the update cleared the earlier session events
             double networkMs = Elapsed(networkStart);
             for (int i = 0; i < count; i++) {
                 var ev = *events[i];
@@ -161,7 +162,6 @@ namespace Nykwil.GekkoNet.Session {
                     default: throw new InvalidOperationException("Unexpected native game event.");
                 }
             }
-            // Native update resets its session events, so they are read after every update.
             ConsumeSessionEvents();
             Diagnostics.Current.NetworkMs += networkMs;
             Diagnostics.Current.SimulationMs += Elapsed(start) - networkMs;
@@ -173,11 +173,14 @@ namespace Nykwil.GekkoNet.Session {
             transport.Flush();
             Diagnostics.Current.NetworkMs += Elapsed(start);
         }
+        int consumedEvents;
         void ConsumeSessionEvents() {
-            var events = Native.gekko_session_events(session, out int count);
-            // Poll and update each expose only their own recent events.
-            for (int i = 0; i < count; i++) {
-                var ev = *events[i];
+            // Native keeps adding to one list until the next update clears it, so handle each entry once.
+            // Read the list again every time: a handler may disconnect a player, which adds to it.
+            while (true) {
+                var events = Native.gekko_session_events(session, out int count);
+                if (consumedEvents >= count) return;
+                var ev = *events[consumedEvents++];
                 switch ((Native.SessionEventType)ev.Type) {
                     case Native.SessionEventType.PlayerSyncing:
                         SetPlayerState(ev.Data.Handle, PlayerConnectState.Synchronizing, ev.Data.Maximum == 0 ? 0 : ev.Data.Current * 100 / ev.Data.Maximum);
@@ -243,6 +246,7 @@ namespace Nykwil.GekkoNet.Session {
                 throw new InvalidOperationException("A spectator can disconnect only from its host.");
             if (!Native.gekko_disconnect_actor(session, GameInfo.Players[index].Handle)) throw new InvalidOperationException("Native disconnect failed.");
             transport?.Flush();
+            ConsumeSessionEvents(); // the next update would clear the disconnect before it is read
             return leaving;
         }
         public void Dispose() {

@@ -1,6 +1,6 @@
 # Release-hygiene checks for the distributable packages. Runs locally and in CI.
 #  - every package file and folder (outside Samples~) has a committed .meta
-#  - each shipped GekkoNet library, the patch and the pinned header match its build-provenance.json
+#  - each shipped GekkoNet library and the pinned header match its build-provenance.json
 #  - the GekkoNet submodule pin matches the provenance revision
 #  - SharedGame's GekkoNet dependency matches the GekkoNet package version
 $ErrorActionPreference = 'Stop'
@@ -28,7 +28,6 @@ foreach ($binary in 'Windows/x86_64/GekkoNet.dll', 'WebGL/libGekkoNet.a') {
     $path = Join-Path $packages "com.nykwil.gekkonet/Runtime/Plugins/$binary"
     $provenance = Get-Content -Raw (Join-Path (Split-Path $path -Parent) 'build-provenance.json') | ConvertFrom-Json
     if ((Hash $path) -ne $provenance.binarySha256) { $failures.Add("$binary does not match its build-provenance.json binarySha256.") }
-    if ((Hash (Join-Path $root $provenance.patch)) -ne $provenance.patchSha256) { $failures.Add("$($provenance.patch) does not match the patchSha256 of $binary.") }
     if (!$hasHeader) { continue }
     if ($provenance.headerSha256 -notin $headerHashes) { $failures.Add("Pinned gekkonet.h does not match the headerSha256 of $binary.") }
     if ($pin -ne $provenance.revision) { $failures.Add("GekkoNet submodule pin $pin differs from the revision of $binary, $($provenance.revision).") }
