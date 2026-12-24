@@ -55,6 +55,15 @@ jobs:
       - name: Network - player leaves mid-session
         run: ./scripts/run-network-validation.ps1 -Players 4 -LeavePlayer 3 -BasePort 31100
 
+      - name: Network - player is kicked
+        run: ./scripts/run-network-validation.ps1 -Players 4 -LeavePlayer 3 -LeaveMode kick -BasePort 31200
+
+      - name: Network - player crashes
+        run: ./scripts/run-network-validation.ps1 -Players 4 -LeavePlayer 3 -LeaveMode crash -BasePort 31300
+
+      - name: Network - player freezes past the timeout
+        run: ./scripts/run-network-validation.ps1 -Players 4 -LeavePlayer 3 -LeaveMode freeze -BasePort 31400
+
       - name: Network - impaired link (latency, jitter, loss)
         run: ./scripts/run-network-validation.ps1 -Players 2 -Impaired -BasePort 32100
 

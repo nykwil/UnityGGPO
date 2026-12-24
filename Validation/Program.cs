@@ -41,6 +41,15 @@ internal static class Program {
         } catch (Exception error) { Console.Error.WriteLine(error); return 1; }
     }
     static void Run(string title, Action action) { var watch = Stopwatch.StartNew(); action(); Console.WriteLine($"PASS {title} ({watch.Elapsed.TotalSeconds:F2}s)"); }
+    // A player the others removed must see every one of them as disconnected, and stay that way.
+    static void Dropped(GekkoRunner runner, ObservedGame game, CoreChecks.SequenceInput input, int local) {
+        var watch = Stopwatch.StartNew();
+        while (watch.Elapsed.TotalSeconds < 5) { runner.Poll(); input.Frame = game.FrameNumber; runner.Tick(); Thread.Sleep(16); }
+        foreach (var player in runner.GameInfo.Players) Console.WriteLine($"PLAYER {player.Handle} {player.State} {player.Progress}");
+        for (int i = 0; i < runner.GameInfo.Players.Length; i++)
+            CoreChecks.Require(i == local || runner.GameInfo.Players[i].State == PlayerConnectState.Disconnected, "Dropped player still sees player " + i);
+        Console.WriteLine("LEFT player=" + local);
+    }
     static void Peer(string[] args) {
         int count = int.Parse(args[1]), local = int.Parse(args[2]), frames = int.Parse(args[3]), basePort = int.Parse(args[4]);
         bool spectate = local < 0;
@@ -54,6 +63,7 @@ internal static class Program {
             var watch = Stopwatch.StartNew(); double next = 0;
             float peakTx = 0, peakRx = 0;
             double lastSimulationMs = 0;
+            bool kicked = false;
             while (game.FrameNumber < frames + 120 && watch.Elapsed.TotalSeconds < 45) {
                 runner.Poll();
                 if (args[0] == "peer-drop" && game.FrameNumber >= 120) {
@@ -61,6 +71,18 @@ internal static class Program {
                     var leaving = Stopwatch.StartNew();
                     while (leaving.Elapsed.TotalSeconds < 1) { runner.Poll(); Thread.Sleep(1); }
                     Console.WriteLine("LEFT player=" + local);
+                    return;
+                }
+                if (args[0] == "peer-kick" && game.FrameNumber >= 120 && !kicked) {
+                    kicked = true;
+                    runner.DisconnectPlayer(count - 1);
+                }
+                // Exit without telling anyone, as a crashed game does.
+                if (args[0] == "peer-crash" && game.FrameNumber >= 120) { Console.WriteLine("LEFT player=" + local); Console.Out.Flush(); Environment.Exit(0); }
+                // Hang for longer than the disconnect timeout, then come back.
+                if (args[0] == "peer-freeze" && game.FrameNumber >= 120) Thread.Sleep(options.DisconnectTimeoutMs + 2000);
+                if ((args[0] == "peer-freeze" || args[0] == "peer-kicked") && game.FrameNumber >= 120) {
+                    Dropped(runner, game, input, local);
                     return;
                 }
                 if (watch.Elapsed.TotalSeconds >= next) {

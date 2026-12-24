@@ -9,12 +9,7 @@ if ($CMake -eq 'cmake' -and $Generator -eq 'Visual Studio 18 2026') {
 if ($LASTEXITCODE) { throw 'Submodule checkout failed' }
 $changes = & git -C "$root/GekkoNet" status --porcelain
 if ($changes) { throw 'The native submodule contains local edits. Refusing to mislabel an unpinned binary.' }
-$source = "$root/build/gekkonet-source"
-New-Item -ItemType Directory -Force -Path $source | Out-Null
-Get-ChildItem -LiteralPath "$root/GekkoNet" -Exclude '.git' | Copy-Item -Destination $source -Recurse -Force
-& git -C $root apply --directory=build/gekkonet-source "$root/gekkonet-disconnect.patch"
-if ($LASTEXITCODE) { throw 'The native patch did not apply cleanly.' }
-& $CMake -S $source -B "$root/build/gekkonet-release" -G $Generator -A x64 -DBUILD_SHARED_LIBS=ON -DBUILD_DOCS=OFF '-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /Brepro' -DCMAKE_SHARED_LINKER_FLAGS=/Brepro
+& $CMake -S "$root/GekkoNet" -B "$root/build/gekkonet-release" -G $Generator -A x64 -DBUILD_SHARED_LIBS=ON -DBUILD_DOCS=OFF '-DCMAKE_CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /Brepro' -DCMAKE_SHARED_LINKER_FLAGS=/Brepro
 if ($LASTEXITCODE) { throw 'CMake configuration failed' }
 & $CMake --build "$root/build/gekkonet-release" --config Release
 if ($LASTEXITCODE) { throw 'Native build failed' }
@@ -25,8 +20,6 @@ $revision = & git -C "$root/GekkoNet" rev-parse HEAD
 $provenance = [ordered]@{
     source = 'https://github.com/HeatXD/GekkoNet'
     revision = $revision
-    patch = 'gekkonet-disconnect.patch'
-    patchSha256 = (Get-FileHash -LiteralPath "$root/gekkonet-disconnect.patch").Hash
     platform = 'Windows x64'
     configuration = 'Release'
     generator = $Generator
